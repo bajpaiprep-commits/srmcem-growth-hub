@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Srijan Growth Hub — Rate Card & Lucknow Lead Database (SRMCEM 0–10 km)</title>
-  <meta name="description" content="Transparent WhatsApp AI & Meta Ads Rate Card (India Dec 2026) plus 75 verified clinic, gym, skin & salon leads within 0–10 km of SRMCEM, Lucknow." />
+  <meta name="description" content="Transparent WhatsApp AI & Meta Ads Rate Card (India Dec 2026) plus 111 verified clinic, gym, skin, eye, pet, coaching, salon & interior leads within 0–10 km of Tiwariganj / SRMCEM, Lucknow." />
   <style>
     :root {
       --bg: #f6f7fb;
@@ -318,8 +318,11 @@
       <button class="tab active" data-tab="rate" onclick="switchTab('rate')">
         Rate Card
       </button>
+      <button class="tab" data-tab="all10" onclick="switchTab('all10')">
+        All 10 km <span class="badge" id="badgeAll">111</span>
+      </button>
       <button class="tab" data-tab="expansion" onclick="switchTab('expansion')">
-        5–10 km Leads <span class="badge" id="badgeExp">38</span>
+        2–10 km Ring <span class="badge" id="badgeExp">74</span>
       </button>
       <button class="tab" data-tab="core" onclick="switchTab('core')">
         0–2 km Core <span class="badge" id="badgeCore">37</span>
@@ -586,6 +589,7 @@
             Sign as:
             <input type="text" id="senderName" value="Srijan" style="width:110px;padding:6px 9px" oninput="renderLeads()" />
           </label>
+          <a class="btn btn-sm btn-primary" href="./tiwariganj_10km_master_leads.xlsx" download>Download Excel</a>
           <button class="btn btn-sm" onclick="exportCsv()">Export CSV</button>
         </div>
       </div>
@@ -791,8 +795,16 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function getAllLeadsSorted() {
+      const merged = [...(window.CORE_LEADS || []), ...(window.EXPANSION_LEADS || [])];
+      merged.sort((a, b) => (b.score - a.score) || a.name.localeCompare(b.name));
+      return merged.map((item, i) => ({ ...item, displayRank: i + 1 }));
+    }
+
     function currentDataset() {
-      return activeTab === 'expansion' ? (window.EXPANSION_LEADS || []) : (window.CORE_LEADS || []);
+      if (activeTab === 'all10') return getAllLeadsSorted();
+      const base = activeTab === 'expansion' ? (window.EXPANSION_LEADS || []) : (window.CORE_LEADS || []);
+      return base.map((item, i) => ({ ...item, displayRank: i + 1 }));
     }
 
     function populateFilters() {
@@ -809,19 +821,38 @@
       const desc = document.getElementById('leadsBannerDesc');
       const chips = document.getElementById('distChips');
 
-      if (activeTab === 'expansion') {
-        title.textContent = '5–10 km Expansion Leads around SRMCEM (Lucknow)';
-        desc.textContent = 'Verified high-value businesses across Gomti Nagar, Indira Nagar, Bhootnath & Chinhat/Deva Rd — click WhatsApp or Email to send personalized outreach.';
+      if (activeTab === 'all10') {
+        title.textContent = 'Complete 360° 10 km Circle — Tiwariganj / SRMCEM (111 Verified Leads)';
+        desc.textContent = 'All Core (0–2 km) + Expansion (2–10 km) clinics, gyms, skin, eye, pet, coaching, salon & interior studios. East/NE corridor (Safedabad/Mati) is mostly rural/institutional.';
+        const secCounts = {};
+        list.forEach(x => { const s = x.sector || 'Other'; secCounts[s] = (secCounts[s] || 0) + 1; });
+        const ordered = [
+          'SW — Gomti Nagar',
+          'Core — Tiwariganj / SRMCEM (0–2 km)',
+          'NW — Indira Nagar / Mahanagar',
+          'West Bridge — Chinhat / Deva Rd (2–5 km)',
+          'South — Gomti Nagar Extension',
+        ].filter(s => secCounts[s]);
+        chips.innerHTML = `<button class="chip ${distFilter==='all'?'active':''}" onclick="setDist('all')">All Sectors (${list.length})</button>` +
+          ordered.map(s => {
+            const short = s.split('(')[0].trim();
+            return `<button class="chip ${distFilter===s?'active':''}" onclick="setDist('${esc(s)}')">${esc(short)} (${secCounts[s]})</button>`;
+          }).join('');
+      } else if (activeTab === 'expansion') {
+        title.textContent = '2–10 km Expansion Ring around Tiwariganj (Lucknow)';
+        desc.textContent = 'Verified high-value businesses across Gomti Nagar, Indira Nagar, Mahanagar, Gomti Nagar Ext & Chinhat/Deva Rd — click WhatsApp or Email for pre-filled outreach.';
         const c510 = list.filter(x => x.km >= 5).length;
         const c25 = list.length - c510;
+        const sectors = [...new Set(list.map(x => x.sector).filter(Boolean))].sort();
         chips.innerHTML = `
           <button class="chip ${distFilter==='all'?'active':''}" onclick="setDist('all')">All (${list.length})</button>
-          <button class="chip ${distFilter==='5-10'?'active':''}" onclick="setDist('5-10')">5–10 km Only (${c510})</button>
+          <button class="chip ${distFilter==='5-10'?'active':''}" onclick="setDist('5-10')">5–10 km (${c510})</button>
           <button class="chip ${distFilter==='2-5'?'active':''}" onclick="setDist('2-5')">2–5 km Bridge (${c25})</button>
+          ${sectors.map(s => `<button class="chip ${distFilter===s?'active':''}" onclick="setDist('${esc(s)}')">${esc(s.split('(')[0].trim())}</button>`).join('')}
         `;
       } else {
-        title.textContent = '0–2 km Core Leads — SRMCEM / Tiwari Ganj / Anora Kala';
-        desc.textContent = 'Your original verified hyper-local database imported directly from your Excel sheet — ready for one-click WhatsApp, Email & Call outreach.';
+        title.textContent = '0–2 km Core Leads — SRMCEM / Tiwariganj / Anora Kala';
+        desc.textContent = 'Your original verified hyper-local database — ready for one-click WhatsApp, Email & Call outreach.';
         const t1 = list.filter(x => x.score >= 80).length;
         chips.innerHTML = `
           <button class="chip ${distFilter==='all'?'active':''}" onclick="setDist('all')">All (${list.length})</button>
@@ -861,6 +892,22 @@
         typeWord = 'skin & aesthetics clinic';
         hookLine = 'For laser, hair or skin treatments, people usually message late at night (12–1 AM) asking about charges and slots.';
         benefit = 'replies instantly, answers basic package questions, and books consultations';
+      } else if (lowerCat.includes('eye')) {
+        typeWord = 'eye clinic';
+        hookLine = 'Patients asking about eye checkups, cataract or LASIK often call/message after OPD hours (or on Sundays) and move on if replies take hours.';
+        benefit = 'replies immediately, shares basic OPD timings/info, and books checkup slots';
+      } else if (lowerCat.includes('pet') || lowerCat.includes('vet')) {
+        typeWord = 'pet clinic';
+        hookLine = 'Pet parents constantly message at odd hours for vaccinations, grooming or sudden symptoms — fast WhatsApp replies build instant trust.';
+        benefit = 'replies 24/7, books vet/grooming slots, and sends repeat vaccination reminders';
+      } else if (lowerCat.includes('preschool') || lowerCat.includes('coaching')) {
+        typeWord = 'institute';
+        hookLine = 'During admission season, working parents and students message late at night (10 PM–1 AM) asking for fees, batches and timings.';
+        benefit = 'shares fee/batch brochures instantly and books demo classes or campus visits';
+      } else if (lowerCat.includes('interior') || lowerCat.includes('architect')) {
+        typeWord = 'interior studio';
+        hookLine = 'Homeowners browsing Reels at night often message asking for 2BHK/3BHK estimates — qualifying them quickly before morning makes a huge difference.';
+        benefit = 'collects floor-plan/budget details automatically and books site-visit consultations';
       } else if (lowerCat.includes('gym') || lowerCat.includes('fitness')) {
         typeWord = 'gym';
         hookLine = 'A lot of people scroll Reels at 12–1 AM and message "fees kitni hai?" or "trial milega?" — by morning that lead cools off.';
@@ -887,9 +934,10 @@
       const st = document.getElementById('qStatus').value;
 
       return list.filter(l => {
-        if (activeTab === 'expansion' && distFilter === '5-10' && l.km < 5) return false;
-        if (activeTab === 'expansion' && distFilter === '2-5' && l.km >= 5) return false;
-        if (activeTab === 'core' && distFilter === 't1' && l.score < 80) return false;
+        if (distFilter === '5-10' && l.km < 5) return false;
+        if (distFilter === '2-5' && l.km >= 5) return false;
+        if (distFilter === 't1' && l.score < 80) return false;
+        if (distFilter !== 'all' && distFilter !== '5-10' && distFilter !== '2-5' && distFilter !== 't1' && l.sector !== distFilter) return false;
         if (cat && l.category !== cat) return false;
         if (zone && l.zone !== zone) return false;
         if (ch === 'email' && !l.email) return false;
@@ -899,7 +947,7 @@
         const curSt = savedStatus[l.id] || 'Not Contacted';
         if (st && curSt !== st) return false;
         if (q) {
-          const hay = [l.name, l.owner, l.category, l.zone, l.address, l.phone, l.email, l.gap, l.pitch].join(' ').toLowerCase();
+          const hay = [l.name, l.owner, l.category, l.sector, l.zone, l.address, l.phone, l.email, l.gap, l.pitch].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -948,7 +996,7 @@
         const tierCls = l.score >= 80 ? 'tag-t1' : (l.score >= 65 ? 'tag-t2' : 'tag-t3');
         const tierTxt = l.score >= 80 ? 'Tier 1' : (l.score >= 65 ? 'Tier 2' : 'Tier 3/4');
         const msg = buildPersonalMessage(l);
-        const subj = `Quick idea for ${l.name}'s late-night WhatsApp inquiries`;
+        const subj = `Quick idea for ${l.name}'s WhatsApp inquiries`;
         const waHref = l.wa ? `https://wa.me/${l.wa}?text=${encodeURIComponent(msg)}` : '';
         const mailHref = l.email ? `mailto:${encodeURIComponent(l.email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}` : '';
         const igSearchHref = `https://www.google.com/search?q=${encodeURIComponent('site:instagram.com ' + l.name + ' Lucknow')}`;
@@ -960,7 +1008,7 @@
           <article class="card lead-card">
             <div class="lead-top">
               <div>
-                <h3 class="lead-title">#${l.rank} ${esc(l.name)}</h3>
+                <h3 class="lead-title">#${l.displayRank} ${esc(l.name)}</h3>
                 <div class="lead-meta">
                   <span class="tag ${tierCls}">${tierTxt}</span>
                   <span class="tag">${esc(l.category)}</span>
@@ -972,7 +1020,8 @@
             </div>
 
             <div class="lead-info">
-              <div><strong>Area:</strong> ${esc(l.zone)}${l.owner ? ` • ${esc(l.owner)}` : ''}</div>
+              <div><strong>Sector:</strong> ${esc((l.sector || '').split('(')[0].trim())} • ${esc(l.zone)}</div>
+              ${l.owner ? `<div><strong>Contact:</strong> ${esc(l.owner)}</div>` : ''}
               <div><strong>Phone:</strong> ${esc(l.phone || 'Verify on walk-by')}</div>
               <div><strong>Email:</strong> ${l.email ? `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a> <button class="btn btn-sm" style="padding:1px 6px;font-size:11px" onclick="copyText('${esc(l.email)}','Email')">Copy</button>` : `<span style="opacity:.75">${esc(l.email_note || 'Not listed publicly')}</span>`}</div>
               <div><strong>Hours:</strong> ${esc(l.hours || 'Confirm on visit')}</div>
@@ -1007,12 +1056,12 @@
 
     function exportCsv() {
       const rows = getFilteredLeads();
-      const cols = ['Rank', 'Score', 'Business Name', 'Category', 'Zone', 'Distance', 'Owner/Doctor', 'Phone', 'WhatsApp Link', 'Email', 'Instagram', 'Website', 'Rating', 'Hours', 'Address', 'Automation Gap', 'Pitch Hook', 'Status'];
+      const cols = ['Rank', 'Score', 'Business Name', 'Category', 'Sector', 'Zone', 'Distance', 'Owner/Doctor', 'Phone', 'WhatsApp Link', 'Email', 'Instagram', 'Website', 'Rating', 'Hours', 'Address', 'Automation Gap', 'Pitch Hook', 'Status'];
       const csvEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const lines = [cols.map(csvEsc).join(',')];
       rows.forEach(l => {
         lines.push([
-          l.rank, l.score, l.name, l.category, l.zone, l.distance, l.owner, l.phone,
+          l.displayRank, l.score, l.name, l.category, l.sector || '', l.zone, l.distance, l.owner, l.phone,
           l.wa ? `https://wa.me/${l.wa}` : '', l.email, l.instagram, l.website,
           l.rating, l.hours, l.address, l.gap, l.pitch, savedStatus[l.id] || 'Not Contacted'
         ].map(csvEsc).join(','));
@@ -1020,7 +1069,7 @@
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `srmcem_${activeTab}_leads_lucknow.csv`;
+      a.download = `tiwariganj_${activeTab}_leads_lucknow.csv`;
       a.click();
       URL.revokeObjectURL(a.href);
       showToast(`Exported ${rows.length} leads to CSV!`);
@@ -1028,8 +1077,11 @@
 
     // Init
     initTheme();
-    document.getElementById('badgeExp').textContent = (window.EXPANSION_LEADS || []).length;
-    document.getElementById('badgeCore').textContent = (window.CORE_LEADS || []).length;
+    const coreLen = (window.CORE_LEADS || []).length;
+    const expLen = (window.EXPANSION_LEADS || []).length;
+    document.getElementById('badgeAll').textContent = coreLen + expLen;
+    document.getElementById('badgeExp').textContent = expLen;
+    document.getElementById('badgeCore').textContent = coreLen;
     if (isClientOnly) {
       document.getElementById('mainTabs').classList.add('hidden');
       document.querySelectorAll('.owner-only').forEach(el => el.classList.add('hidden'));
